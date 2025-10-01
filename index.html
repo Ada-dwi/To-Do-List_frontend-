@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi To-Do List</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f6fc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: #fff;
+      padding: 20px 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #003366;
+    }
+
+    .info {
+      background: #eaf2fb;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    #taskInput {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #aaa;
+      border-radius: 5px;
+    }
+
+    #addBtn {
+      margin-top: 10px;
+      padding: 10px 15px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #addBtn:hover {
+      background: #0056b3;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      color: #007bff;
+      font-weight: bold;
+    }
+
+    #taskList {
+      margin-top: 20px;
+      list-style: none;
+      padding: 0;
+    }
+
+    .task {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 10px;
+      border-radius: 6px;
+      background: #f8f9fa;
+    }
+
+    .task.done span {
+      text-decoration: line-through;
+      color: #777;
+    }
+
+    button {
+      margin-left: 5px;
+      padding: 5px 8px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .doneBtn { background: #28a745; color: white; }
+    .cancelBtn { background: #ffc107; color: black; }
+    .deleteBtn { background: #dc3545; color: white; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Aplikasi To-Do List</h2>
+    <div class="info">
+      <ul>
+        <li>Masukkan tugas pada kolom, lalu klik <b>Tambah</b> untuk menambah ke daftar.</li>
+        <li>Klik <b>Selesai</b> untuk menandai tugas selesai, atau <b>Batal</b> untuk membatalkan status selesai.</li>
+        <li>Klik <b>Hapus</b> untuk menghapus tugas dari daftar.</li>
+      </ul>
+    </div>
+
+    <input type="text" id="taskInput" placeholder="Tulis tugas baru...">
+    <button id="addBtn">Tambah</button>
+    <p id="loading" class="loading">Loading...</p>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    // Class Task untuk mewakili sebuah tugas
+    class Task {
+      constructor(name) {
+        this.name = name;
+        this.done = false;
+      }
+    }
+
+    // Array untuk menyimpan daftar tugas
+    let tasks = [];
+
+    // Elemen DOM
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const taskList = document.getElementById("taskList");
+    const loading = document.getElementById("loading");
+
+    // Fungsi untuk render daftar tugas
+    function renderTasks() {
+      taskList.innerHTML = "";
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.className = "task" + (task.done ? " done" : "");
+
+        const span = document.createElement("span");
+        span.textContent = task.name;
+
+        // tombol selesai / batal
+        const toggleBtn = document.createElement("button");
+        toggleBtn.textContent = task.done ? "Batal" : "Selesai";
+        toggleBtn.className = task.done ? "cancelBtn" : "doneBtn";
+        toggleBtn.onclick = () => toggleTask(index);
+
+        // tombol hapus
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Hapus";
+        deleteBtn.className = "deleteBtn";
+        deleteBtn.onclick = () => deleteTask(index);
+
+        li.appendChild(span);
+        li.appendChild(toggleBtn);
+        li.appendChild(deleteBtn);
+        taskList.appendChild(li);
+      });
+    }
+
+    // Fungsi async tambah tugas dengan Promise
+    async function addTask(name) {
+      if (!name) return;
+      showLoading();
+      await simulateAsync("Tugas ditambahkan");
+      tasks.push(new Task(name));
+      renderTasks();
+      taskInput.value = "";
+      hideLoading();
+    }
+
+    // Fungsi toggle status tugas
+    function toggleTask(index) {
+      tasks[index].done = !tasks[index].done;
+      renderTasks();
+    }
+
+    // Fungsi async hapus tugas
+    async function deleteTask(index) {
+      showLoading();
+      await simulateAsync("Tugas dihapus");
+      tasks.splice(index, 1);
+      renderTasks();
+      hideLoading();
+    }
+
+    // Promise simulasi async
+    function simulateAsync(message) {
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          console.log(message);
+          resolve();
+        }, 1000);
+      });
+    }
+
+    // Loading UI
+    function showLoading() {
+      loading.style.display = "block";
+    }
+    function hideLoading() {
+      loading.style.display = "none";
+    }
+
+    // Event listener tombol dan Enter
+    addBtn.addEventListener("click", () => addTask(taskInput.value));
+    taskInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") addTask(taskInput.value);
+    });
+  </script>
+</body>
+</html>
